@@ -14,7 +14,16 @@
   --t4: #51cf66;
   --t5: #4dabf7;
   --t6: #b197fc;
+  --t7: #f783ac;
+  --t8: #20c997;
   --water-h: 12vh;
+}
+
+/* Rhino game: the character art reuses the hippo variables, in greys */
+body.rhino {
+  --hippo: #9aa6b4;
+  --hippo-dark: #76828f;
+  --hippo-light: #c4cdd7;
 }
 
 * { box-sizing: border-box; }
@@ -133,11 +142,13 @@ button {
 }
 .big { font-size: clamp(1.3rem, 4.2vmin, 2rem); font-weight: 800; margin: 0 0 14px; }
 
-.modes { display: flex; gap: 12px; justify-content: center; margin-bottom: 12px; }
+.modes { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 12px; }
 .mode {
-  flex: 1;
-  padding: 12px 10px;
-  font-size: 1.25rem;
+  flex: 1 1 0;
+  min-width: 118px;
+  white-space: nowrap;
+  padding: 12px 8px;
+  font-size: 1.15rem;
   font-weight: 800;
   border-radius: 999px;
   background: #eee6ff;
@@ -195,9 +206,17 @@ button {
   --tile: min(27vw, 26vh, 200px);
   grid-template-columns: repeat(3, var(--tile));
 }
+.grid.eight {
+  --tile: min(21vw, 26vh, 190px);
+  grid-template-columns: repeat(4, var(--tile));
+}
 @media (orientation: portrait) {
   .grid.hard {
     --tile: min(40vw, 18vh, 200px);
+    grid-template-columns: repeat(2, var(--tile));
+  }
+  .grid.eight {
+    --tile: min(40vw, 13.5vh, 190px);
     grid-template-columns: repeat(2, var(--tile));
   }
 }
@@ -225,6 +244,8 @@ button {
 .tile:nth-child(4) { animation-delay: .18s; }
 .tile:nth-child(5) { animation-delay: .24s; }
 .tile:nth-child(6) { animation-delay: .30s; }
+.tile:nth-child(7) { animation-delay: .36s; }
+.tile:nth-child(8) { animation-delay: .42s; }
 @keyframes popIn {
   from { transform: scale(0) rotate(-20deg); opacity: 0; }
   to   { transform: scale(1) rotate(0); opacity: 1; }

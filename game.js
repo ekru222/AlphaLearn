@@ -3,7 +3,8 @@
 
   const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
   const TOTAL_ROUNDS = 5;
-  const TILE_COLORS = ["var(--t1)", "var(--t2)", "var(--t3)", "var(--t4)", "var(--t5)", "var(--t6)"];
+  const TILE_COLORS = ["var(--t1)", "var(--t2)", "var(--t3)", "var(--t4)", "var(--t5)", "var(--t6)", "var(--t7)", "var(--t8)"];
+  const RHINO_MODE = 8; // the rhino game: 8 tiles, fart only on a right answer
 
   // ---------- Hippo art (inline SVG, no image files) ----------
   const HIPPO_SVG = `
@@ -47,6 +48,50 @@
   </g>
 </svg>`;
 
+  // Rhino: same parts and class names as the hippo so every animation
+  // (blink, wave, talk, lip sync, jump, dance) works unchanged. Colors come
+  // from the same CSS variables, which body.rhino switches to greys.
+  const RHINO_SVG = `
+<svg viewBox="0 0 200 190" xmlns="http://www.w3.org/2000/svg">
+  <g>
+    <rect x="52" y="150" width="30" height="36" rx="13" fill="var(--hippo-dark)"/>
+    <rect x="118" y="150" width="30" height="36" rx="13" fill="var(--hippo-dark)"/>
+    <ellipse cx="100" cy="138" rx="72" ry="44" fill="var(--hippo)"/>
+    <ellipse cx="100" cy="150" rx="42" ry="26" fill="var(--hippo-light)"/>
+    <ellipse cx="38" cy="134" rx="13" ry="22" fill="var(--hippo-dark)" transform="rotate(20 38 134)"/>
+    <g class="arm-wave">
+      <ellipse cx="162" cy="134" rx="13" ry="22" fill="var(--hippo-dark)" transform="rotate(-20 162 134)"/>
+    </g>
+  </g>
+  <g>
+    <path d="M50 40 Q44 8 62 14 Q72 22 70 40 Z" fill="var(--hippo-dark)"/>
+    <path d="M55 36 Q52 18 61 20 Q66 26 65 36 Z" fill="#f7a8c4"/>
+    <path d="M150 40 Q156 8 138 14 Q128 22 130 40 Z" fill="var(--hippo-dark)"/>
+    <path d="M145 36 Q148 18 139 20 Q134 26 135 36 Z" fill="#f7a8c4"/>
+    <ellipse cx="100" cy="64" rx="54" ry="44" fill="var(--hippo)"/>
+    <ellipse cx="100" cy="100" rx="56" ry="30" fill="var(--hippo-light)"/>
+    <g class="blink">
+      <circle cx="70" cy="58" r="10" fill="#fff"/>
+      <circle cx="72" cy="60" r="5.5" fill="#2d2340"/>
+      <circle cx="74" cy="57" r="1.8" fill="#fff"/>
+      <circle cx="130" cy="58" r="10" fill="#fff"/>
+      <circle cx="128" cy="60" r="5.5" fill="#2d2340"/>
+      <circle cx="130" cy="57" r="1.8" fill="#fff"/>
+    </g>
+    <path d="M93 56 Q99 38 107 54 Z" fill="#efe4c8" stroke="#c9b98f" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M87 96 Q94 72 114 44 Q111 72 115 96 Z" fill="#f6eedb" stroke="#c9b98f" stroke-width="2.5" stroke-linejoin="round"/>
+    <ellipse cx="80" cy="102" rx="5" ry="6" fill="var(--hippo-dark)"/>
+    <ellipse cx="120" cy="102" rx="5" ry="6" fill="var(--hippo-dark)"/>
+    <circle cx="48" cy="98" r="9" fill="#ff9ec4" opacity=".75"/>
+    <circle cx="152" cy="98" r="9" fill="#ff9ec4" opacity=".75"/>
+    <path class="mouth-closed" d="M78 112 Q100 128 122 112" stroke="#4a4f5c" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g class="mouth-open">
+      <path d="M74 108 Q100 146 126 108 Z" fill="#7a2f5a"/>
+      <ellipse cx="100" cy="124" rx="12" ry="5.5" fill="#ff7aa8"/>
+    </g>
+  </g>
+</svg>`;
+
   const PEEKER_SVG = `
 <svg viewBox="0 0 100 60" xmlns="http://www.w3.org/2000/svg">
   <ellipse cx="28" cy="14" rx="8" ry="9" fill="var(--hippo-dark)"/>
@@ -77,17 +122,26 @@
   const hippoFinish = $("#hippoFinish");
   const startOverlay = $("#startOverlay");
 
-  hippoParent.insertAdjacentHTML("afterbegin", HIPPO_SVG);
-  hippoChild.innerHTML = HIPPO_SVG;
-  hippoFinish.innerHTML = HIPPO_SVG;
   document.querySelectorAll(".peeker").forEach((el) => (el.innerHTML = PEEKER_SVG));
+
+  // Swaps the hippo for the rhino (or back) on every screen.
+  let character = null;
+  function setCharacter(kind) {
+    if (kind === character) return;
+    character = kind;
+    const svg = kind === "rhino" ? RHINO_SVG : HIPPO_SVG;
+    document.body.classList.toggle("rhino", kind === "rhino");
+    [hippoParent, hippoChild, hippoFinish].forEach((el) => {
+      const old = el.querySelector("svg");
+      if (old) old.remove();
+      el.insertAdjacentHTML("afterbegin", svg);
+    });
+  }
+  setCharacter("hippo");
 
   // ---------- State ----------
   let mode = 4;
-  try {
-    const saved = Number(localStorage.getItem("alphalearn-mode"));
-    if (saved === 4 || saved === 6) mode = saved;
-  } catch (_) { /* storage unavailable */ }
+  const isRhino = () => mode === RHINO_MODE;
 
   let stars = 0; // rounds completed in this game
   let target = null;
@@ -614,6 +668,7 @@
     const choices = buildChoices(letter, mode);
     const colorOffset = Math.floor(Math.random() * TILE_COLORS.length);
     grid.classList.toggle("hard", mode === 6);
+    grid.classList.toggle("eight", mode === RHINO_MODE);
     grid.innerHTML = "";
     choices.forEach((ch, i) => {
       const b = document.createElement("button");
@@ -643,7 +698,13 @@
       tile.classList.add("correct");
       hippoChild.classList.remove("toot");
       restart(hippoChild, "happy");
-      playCorrect();
+      if (isRhino()) {
+        // Rhino game: the fart IS the reward
+        playWrong();
+        restart(puff, "go");
+      } else {
+        playCorrect();
+      }
       const letter = target;
       homeTimer = stars >= TOTAL_ROUNDS
         ? setTimeout(showFinish, 2200)
@@ -651,24 +712,28 @@
     } else {
       tile.classList.add("wrong");
       tile.disabled = true;
-      playWrong();
-      restart(hippoChild, "toot");
-      restart(puff, "go");
+      if (!isRhino()) {
+        // Rhino game: wrong answers are silent, only the wobble
+        playWrong();
+        restart(hippoChild, "toot");
+        restart(puff, "go");
+      }
     }
   }
 
   // ---------- Parent controls ----------
   function setMode(m) {
     mode = m;
+    setCharacter(isRhino() ? "rhino" : "hippo");
     document.querySelectorAll(".mode").forEach((b) => {
       b.setAttribute("aria-pressed", String(Number(b.dataset.mode) === m));
     });
-    try { localStorage.setItem("alphalearn-mode", String(m)); } catch (_) { /* ignore */ }
   }
   // Step 1: pick Easy/Hard -> step 2: keypad appears, pick a letter -> game starts
   let modeChosen = false;
   function resetParent() {
     modeChosen = false;
+    setCharacter("hippo");
     keypad.hidden = true;
     parentMsg.textContent = "Grown-ups: pick a level!";
     document.querySelectorAll(".mode").forEach((b) => b.setAttribute("aria-pressed", "false"));

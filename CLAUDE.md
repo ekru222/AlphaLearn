@@ -1,6 +1,7 @@
 # AlphaLearn
 
 A hippo-themed alphabet game for a 3-year-old. A grown-up picks a level and a secret letter, and the child finds that letter 5 times in a row.
+There are two versions on the same home screen: the **hippo game** (Easy 4 / Hard 6 tiles) and the **rhino game** (8 tiles). The original hippo-only version is tagged `v1-hippo`.
 
 - **Live:** https://ekru222.github.io/AlphaLearn/
 - **Repo:** https://github.com/ekru222/AlphaLearn (public; GitHub Pages serves `main` from the repo root)
@@ -25,7 +26,8 @@ It's plain HTML/CSS/JS: no build step, no dependencies, no frameworks. Keep it t
 
 ## Game flow
 
-1. **Parent screen:** "Grown-ups: pick a level!" with **Easy (4 tiles)** or **Hard (6 tiles)**.
+1. **Parent screen:** "Grown-ups: pick a level!" with **🦛 Easy (4 tiles)**, **🦛 Hard (6 tiles)** or **🦏 Rhino (8 tiles)**.
+   - Picking Rhino swaps the character to the rhino on every screen (`setCharacter`). Going home switches it back to the hippo.
    - Picking a level reveals the A–Z keypad. Typing a letter on the keyboard is ignored until a level is picked.
    - The hippo here is a button: tapping it plays `HippoHelp` with lip sync. A "Tap me!" bubble shows above it.
    - A 🎵 Music on/off toggle sits on this screen. The choice is saved in localStorage.
@@ -35,10 +37,19 @@ It's plain HTML/CSS/JS: no build step, no dependencies, no frameworks. Keep it t
 4. **Tile choices** (`buildChoices`): only letters from A up to the target are used, and the target appears at least once.
    - When there aren't enough earlier letters (A–C in Easy, A–E in Hard), distractors repeat. For "A", every tile is A.
 5. **Wrong answer:** a random fart, the tile wobbles and greys out, and the hippo "toots" with a green puff. The child keeps trying.
+   - **Rhino game:** wrong answers are silent (wobble and grey-out only).
 6. **Right answer:** a correct clip if configured, otherwise the synth ta-da. The tile glows, the hippo jumps and a star is added.
+   - **Rhino game:** the fart (`wrong` clips) plays on the right answer instead, with the green puff.
    - After about 2.4s the next round starts automatically.
    - After round 5 the **Finish screen** shows: "You did it! 🎉", 5 stars and a dancing hippo. "Play again" returns to step 1.
 7. While a round or the finish screen is showing, keyboard input is ignored, so toddler key-mashing does nothing. 🏠 returns to step 1.
+
+## Rhino game (game.js / style.css)
+
+- `RHINO_MODE = 8`; `isRhino()` branches in `onTile`.
+- `RHINO_SVG` uses the same class names as `HIPPO_SVG` (blink, arm-wave, mouth-open/closed), so every animation and the lip sync work unchanged.
+- Its colors come from the `--hippo*` CSS variables, which `body.rhino` switches to greys. The peeking water hippos turn grey too.
+- The 8-tile grid is `.grid.eight`: 4×2 in landscape, 2×4 in portrait. The tile colors `--t7` and `--t8` were added.
 
 ## Audio system (game.js)
 
