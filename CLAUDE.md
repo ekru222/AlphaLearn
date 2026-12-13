@@ -19,7 +19,7 @@ It's plain HTML/CSS/JS: no build step, no dependencies, no frameworks. Keep it t
 | `sounds/help/HippoHelp.m4a` | The user's recorded help; plays when the parent-screen hippo is tapped |
 | `sounds/letters/LetterPrompt.m4a` | The user's recorded "Find the letter…" |
 | `sounds/robot/A.wav`…`Z.wav` | Robot voice saying each letter (Windows "Zira" voice, silence trimmed) |
-| `sounds/wrong/fart1-3.mp3` | Wrong-answer sounds, one picked at random |
+| `sounds/wrong/fart1-7.mp3` | Fart sounds, one picked at random (wrong answer in the hippo game, right answer in the rhino game). 4-7 are CC0 from freesound.org: 523467, 26793, 555418, 94989 |
 | `sounds/music/theme.mp3` | Background theme song (6 MB) |
 | `sounds/correct/`, `sounds/finish/` | Empty for now (only a README). With empty lists, the built-in synth ta-da plays |
 | `manifest.webmanifest`, `icon.svg` | Add-to-home-screen support |

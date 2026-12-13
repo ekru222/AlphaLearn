@@ -16,7 +16,11 @@ window.ALPHALEARN_SOUNDS = {
   correct: [],
 
   // Wrong answer. Example: ["wrong/fart1.mp3", "wrong/fart2.mp3"]
-  wrong: ["wrong/fart1.mp3", "wrong/fart2.mp3", "wrong/fart3.mp3"],
+  wrong: [
+    "wrong/fart1.mp3", "wrong/fart2.mp3", "wrong/fart3.mp3",
+    // Public domain (CC0) from freesound.org: sounds 523467, 26793, 555418, 94989
+    "wrong/fart4.mp3", "wrong/fart5.mp3", "wrong/fart6.mp3", "wrong/fart7.mp3"
+  ],
 
   // Played once all 5 rounds are done. Example: ["finish/song.mp3"]
   finish: [],
